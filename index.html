@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>273 Object Counter - AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="58" height="58"><rect x="2" y="2" width="60" height="60" rx="10" fill="#123332"/><circle cx="20" cy="22" r="8" fill="none" stroke="#e8c15a" stroke-width="3"/><rect x="36" y="14" width="16" height="16" fill="none" stroke="#7fc8bc" stroke-width="3"/><path d="M20 52 L30 36 L40 52 Z" fill="none" stroke="#e8c15a" stroke-width="3" stroke-linejoin="round"/><text x="20" y="26" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#ffffff">1</text><text x="44" y="26" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#ffffff">2</text><text x="30" y="50" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#ffffff">3</text></svg>
+  </div>
+  <div>
+    <p class="kicker">Project 273 - AI</p>
+    <h1>Object Counter</h1>
+    <p class="sub">Draw shapes on the grid or load a sample scene, then a real connected-components algorithm thresholds the pixels, flood-fills each blob, and counts how many separate objects it finds.</p>
+  </div>
+</header>
+<main>
+  <section class="notice">
+    <strong>Honest label:</strong> this is a classical computer-vision demo, not deep learning and not a cloud LLM. It does not know what an object is. It only counts connected blobs of dark pixels on a plain background. Two shapes that touch count as one, one shape split by a gap counts as two, and shadows or busy photo backgrounds will break it. That limit is the lesson.
+  </section>
+
+  <section class="card">
+    <h2>Scene</h2>
+    <div class="chips">
+      <button type="button" class="sceneBtn" data-scene="five">Sample: five shapes</button>
+      <button type="button" class="sceneBtn" data-scene="touching">Sample: touching pair</button>
+      <button type="button" class="sceneBtn" data-scene="noise">Sample: shapes plus noise specks</button>
+      <button type="button" class="sceneBtn" data-scene="gray">Sample: four gray levels</button>
+      <button type="button" id="clearBtn">Clear canvas</button>
+    </div>
+    <div class="controls">
+      <label>Tool
+        <select id="toolSelect">
+          <option value="brush" selected>Brush (paint dark)</option>
+          <option value="eraser">Eraser</option>
+          <option value="circle">Stamp: circle</option>
+          <option value="square">Stamp: square</option>
+          <option value="triangle">Stamp: triangle</option>
+        </select>
+      </label>
+      <label>Brush / stamp size <span id="brushVal">6</span>
+        <input type="range" id="brushSize" min="2" max="20" value="6">
+      </label>
+    </div>
+    <div class="canvasWrap"><canvas id="sceneCanvas" width="720" height="520"></canvas></div>
+    <p class="muted" id="sceneInfo">Sample scene loaded: five separate shapes. Press Count objects.</p>
+  </section>
+
+  <section class="card">
+    <h2>Counting controls</h2>
+    <div class="controls">
+      <label>Threshold (dark at or below) <span id="thresholdVal">128</span>
+        <input type="range" id="threshold" min="10" max="245" value="128">
+      </label>
+      <label>Minimum area in pixels <span id="minAreaVal">20</span>
+        <input type="range" id="minArea" min="1" max="300" value="20">
+      </label>
+      <label>Connectivity
+        <select id="connectivity">
+          <option value="4" selected>4-way (up/down/left/right)</option>
+          <option value="8">8-way (diagonals count too)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="invert"> Invert (count light pixels instead)</label>
+      <button type="button" id="countBtn" class="primary">Count objects</button>
+    </div>
+    <p id="errorBox" class="error" role="alert"></p>
+    <div class="result" id="resultBox">Not counted yet.</div>
+    <p class="muted" id="detailBox"></p>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>Object</th><th>Area (px)</th><th>Bounding box x,y</th><th>Size w x h</th><th>Centroid x,y</th></tr></thead>
+        <tbody id="compBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How the algorithm works</h2>
+    <ol class="steps">
+      <li>Threshold: every grid cell becomes foreground (dark enough) or background.</li>
+      <li>Scan row by row. When an unvisited foreground cell is found, flood-fill from it to mark the whole connected blob.</li>
+      <li>Record each blob: area, bounding box, centroid. Blobs smaller than the minimum area are treated as noise and dropped.</li>
+      <li>The remaining blobs are the count. Numbers are drawn on the canvas at each centroid.</li>
+    </ol>
+    <p class="muted">Try it: load the touching pair scene. There are five shapes drawn but the count says four, because the overlapping circles are one connected blob. Load the gray levels scene and raise the threshold to watch lighter shapes join the count.</p>
+  </section>
+
+  <section class="card">
+    <h2>Saved count runs</h2>
+    <div class="controls">
+      <label>Label for this run
+        <input type="text" id="runLabel" maxlength="60" placeholder="e.g. five shapes, threshold 128">
+      </label>
+      <button type="button" id="saveRunBtn">Save last count</button>
+      <button type="button" id="clearHistoryBtn">Clear history</button>
+    </div>
+    <p class="muted" id="historyInfo">No saved runs yet. Saved runs stay in this browser only.</p>
+    <ul id="historyList" class="history"></ul>
+  </section>
+</main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script>
+</body>
+</html>
